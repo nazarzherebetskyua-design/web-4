@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Робота з графікою</title> 
+<link rel="icon" type="image/x-icon" href="images/favicon-32x32.png">
+
+<!-- Anime.js для GS-анімації -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+<style>
+body {
+    background-color: blanchedalmond;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+/* Вирівняємо три зображення по ширині */
+#edited-photo, .animated-mem, #svg-image {
+    display: block;
+    margin: 10px auto;
+    width: 300px;
+    height: auto;
+}
+
+/* CSS-анімація по колу */
+.orbit-container {
+    width: 400px;
+    height: 400px;
+    position: relative;
+    margin: 20px auto;
+    border: 1px dashed #ccc; /* для наочності, можна видалити */
+}
+
+.orbit-wrapper {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: left center;
+    animation: rotateAround 6s linear infinite;
+}
+
+.orbit {
+    width: 150px; /* зменшене зображення */
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+}
+
+@keyframes rotateAround {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* SVG-анімація збільшена */
+svg {
+    width: 400px;
+    height: 400px;
+    display: block;
+    margin: 20px auto;
+}
+
+/* Canvas GS-анімації на всю ширину */
+canvas.fireworks {
+    display: block;
+    margin: 20px auto;
+    width: 90%;
+    height: 400px;
+    border: 1px solid transparent;
+}
+
+/* Простий стиль для заголовків */
+h1, h2, h3, h4, h5, h6 {
+    margin: 10px 0;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Лабораторна робота №4</h1>
+<hr>
+
+<h2>Відредаговане фото</h2>
+<img id="edited-photo" src="images/Фото пташки.jpeg">
+<hr>
+
+<h3>Фото мем</h3>
+<img src="images/mem.png" class="animated-mem">
+<hr>
+
+<h4>SVG-зображення</h4>
+<img id="svg-image" src="images/love.svg">
+<hr>
+
+<h5>CSS-анімація</h5>
+<div class="orbit-container">
+    <div class="orbit-wrapper">
+        <img src="images/css.png" class="orbit">
+    </div>
+</div>
+<hr>
+
+<h6>SVG-анімація</h6>
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <g>
+    <animateTransform attributeName="transform"
+      attributeType="XML"
+      type="translate"
+      values="0 0; 200 100; 0 0"
+      dur="6s"
+      repeatCount="indefinite"/>
+    
+    <!-- Ліве крило -->
+    <g transform-origin="100 100">
+      <g transform="rotate(0 100 100)">
+        <ellipse cx="70" cy="100" rx="50" ry="70" fill="blue" opacity="0.7" />
+        <polygon points="50,75 52,82 60,82 54,87 56,95 50,90 44,95 46,87 40,82 48,82"
+                 fill="gold" />
+        <circle cx="60" cy="110" r="6" fill="lightgreen" />
+        <circle cx="80" cy="90" r="5" fill="pink" />
+        <animateTransform attributeName="transform" attributeType="XML" type="rotate"
+          values="-5 100 100; 5 100 100; -5 100 100" dur="2s" repeatCount="indefinite"/>
+      </g>
+    </g>
+
+    <!-- Праве крило -->
+    <g transform-origin="100 100">
+      <g transform="rotate(0 100 100)">
+        <ellipse cx="130" cy="100" rx="50" ry="70" fill="magenta" opacity="0.7" />
+        <polygon points="150,75 152,82 160,82 154,87 156,95 150,90 144,95 146,87 140,82 148,82"
+                 fill="orange" />
+        <circle cx="140" cy="110" r="6" fill="lightblue" />
+        <circle cx="120" cy="90" r="5" fill="yellow" />
+        <animateTransform attributeName="transform" attributeType="XML" type="rotate"
+          values="5 100 100; -5 100 100; 5 100 100" dur="2s" repeatCount="indefinite"/>
+      </g>
+    </g>
+
+    <!-- Тіло -->
+    <rect x="95" y="70" width="10" height="60" fill="black" rx="5" />
+
+    <!-- Вусики -->
+    <path d="M 100 70 Q 90 50 85 60" stroke="black" fill="none" />
+    <path d="M 100 70 Q 110 50 115 60" stroke="black" fill="none" />
+  </g>
+</svg>
+<hr>
+
+<h7>JS-анімація (феєрверки)</h7>
+<canvas class="fireworks"></canvas>
+<hr>
+
+<script>
+// GS-анімація феєрверків
+var canvasEl = document.querySelector('.fireworks');
+var ctx = canvasEl.getContext('2d');
+var numberOfParticules = 30;
+var pointerX = 0;
+var pointerY = 0;
+var tap = ('ontouchstart' in window || navigator.msMaxTouchPoints) ? 'touchstart' : 'mousedown';
+var colors = ['#FF1461', '#18FF92', '#5A87FF', '#FBF38C'];
+
+function setCanvasSize() {
+  canvasEl.width = canvasEl.clientWidth * 2;
+  canvasEl.height = canvasEl.clientHeight * 2;
+  ctx.scale(2,2);
+}
+setCanvasSize();
+window.addEventListener('resize', setCanvasSize);
+
+function updateCoords(e) {
+  pointerX = e.clientX || e.touches[0].clientX;
+  pointerY = e.clientY || e.touches[0].clientY;
+}
+
+function setParticuleDirection(p) {
+  var angle = anime.random(0, 360) * Math.PI / 180;
+  var value = anime.random(50, 180);
+  var radius = [-1, 1][anime.random(0, 1)] * value;
+  return { x: p.x + radius * Math.cos(angle), y: p.y + radius * Math.sin(angle) };
+}
+
+function createParticule(x,y) {
+  var p = {};
+  p.x = x; p.y = y;
+  p.color = colors[anime.random(0, colors.length - 1)];
+  p.radius = anime.random(16, 32);
+  p.endPos = setParticuleDirection(p);
+  p.draw = function() {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.radius, 0, 2*Math.PI, true);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+  }
+  return p;
+}
+
+function createCircle(x,y) {
+  var p = {};
+  p.x = x; p.y = y;
+  p.color = '#FFF';
+  p.radius = 0.1;
+  p.alpha = 0.5;
+  p.lineWidth = 6;
+  p.draw = function() {
+    ctx.globalAlpha = p.alpha;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.radius, 0, 2*Math.PI, true);
+    ctx.lineWidth = p.lineWidth;
+    ctx.strokeStyle = p.color;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  return p;
+}
+
+function renderParticule(anim) {
+  for (var i=0;i<anim.animatables.length;i++){
+    anim.animatables[i].target.draw();
+  }
+}
+
+function animateParticules(x,y) {
+  var circle = createCircle(x,y);
+  var particules = [];
+  for (var i=0;i<numberOfParticules;i++){
+    particules.push(createParticule(x,y));
+  }
+  anime.timeline().add({
+    targets: particules,
+    x: function(p){return p.endPos.x;},
+    y: function(p){return p.endPos.y;},
+    radius: 0.1,
+    duration: anime.random(1200,1800),
+    easing: 'easeOutExpo',
+    update: renderParticule
+  }).add({
+    targets: circle,
+    radius: anime.random(80,160),
+    lineWidth: 0,
+    alpha: {value:0, easing:'linear', duration:anime.random(600,800)},
+    duration: anime.random(1200,1800),
+    easing:'easeOutExpo',
+    update: renderParticule,
+    offset:0
+  });
+}
+
+var render = anime({duration: Infinity, update:function(){ctx.clearRect(0,0,canvasEl.width,canvasEl.height);}});
+
+document.addEventListener(tap,function(e){
+  updateCoords(e);
+  animateParticules(pointerX, pointerY);
+},false);
+
+// Авто-анімація феєрверків
+function autoClick() {
+  animateParticules(
+    anime.random(50, canvasEl.width/2), 
+    anime.random(50, canvasEl.height/2)
+  );
+  anime({duration: 200}).finished.then(autoClick);
+}
+autoClick();
+</script>
+
+</body>
+</html>
